@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>江江中文學校 | v62 全制霸版</title>
+    <script src="https://cdn.jsdelivr.net/npm/hanzi-writer@3.5/dist/hanzi-writer.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-color: #f3e5f5; /* 淺紫氛圍 */
+            --panel-bg: #ffffff;
+            --gap-size: 6px;
+            --btn-size: calc((100% - (6 * var(--gap-size))) / 7);
+        }
+
+        body {
+            font-family: "BiauKai", "DFKai-SB", "KaiTi", serif;
+            background-color: var(--bg-color);
+            display: flex; flex-direction: column; align-items: center;
+            padding: 20px; margin: 0; user-select: none; min-height: 100vh;
+        }
+
+        h1 { color: #4a148c; margin: 0 0 15px 0; letter-spacing: 2px; }
+
+        .main-layout {
+            display: flex; gap: 20px; 
+            max-width: 1000px; width: 98%;
+            height: 85vh; min-height: 650px;
+            justify-content: center; align-items: stretch;
+        }
+
+        /* 左側 */
+        .learning-panel {
+            flex: 0.8; min-width: 320px;
+            background: var(--panel-bg); padding: 25px; 
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #ce93d8;
+            display: flex; flex-direction: column; justify-content: space-between; align-items: center;
+        }
+
+        .top-section { width: 100%; display: flex; flex-direction: column; align-items: center; }
+        .input-row { display: flex; gap: 15px; width: 100%; justify-content: center; margin-bottom: 20px; }
+        input#charInput { font-size: 28px; padding: 5px; width: 80px; text-align: center; border: 2px solid #ba68c8; border-radius: 8px; outline: none; }
+        
+        button.btn-main {
+            background: #7b1fa2; color: white; border: none; padding: 8px 20px;
+            border-radius: 8px; cursor: pointer; font-size: 18px; font-weight: bold; width: auto;
+        }
+        button.btn-main:active { transform: translateY(2px); }
+
+        #writer-container { position: relative; margin: 15px 0; }
+        #writer-div {
+            width: 260px; height: 260px; 
+            border: 3px solid #4a148c; background: #fff; border-radius: 6px;
+            display: flex; justify-content: center; align-items: center;
+            color: #ccc; font-size: 14px; text-align: center;
+        }
+        #writer-div::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: linear-gradient(0deg, transparent 49%, #eee 49%, #eee 51%, transparent 51%),
+                        linear-gradient(90deg, transparent 49%, #eee 49%, #eee 51%, transparent 51%),
+                        linear-gradient(45deg, transparent 49.5%, #f5f5f5 49.5%, #f5f5f5 50.5%, transparent 50.5%),
+                        linear-gradient(-45deg, transparent 49.5%, #f5f5f5 49.5%, #f5f5f5 50.5%, transparent 50.5%);
+            z-index: 0; pointer-events: none;
+        }
+
+        .control-row { display: flex; gap: 15px; width: 100%; }
+        .btn-ctrl {
+            flex: 1; padding: 12px; border-radius: 8px; cursor: pointer; border: 1px solid #e1bee7;
+            background: white; color: #7b1fa2; font-weight: bold; font-size: 16px;
+        }
+        .btn-ctrl:hover { background: #f3e5f5; }
+
+        .divider-box { width: 100%; flex-grow: 1; display: flex; align-items: center; padding: 15px 0; }
+        
+        .zhuyin-board {
+            width: 100%; height: 100%; min-height: 100px;
+            background-color: #4a148c; color: white;
+            font-size: 60px; border-radius: 12px;
+            display: flex; justify-content: center; align-items: center;
+            font-family: "BiauKai", serif; letter-spacing: 12px;
+            cursor: pointer; position: relative;
+            border: 3px solid #ce93d8;
+        }
+        .zhuyin-board:hover { border-color: #ab47bc; }
+        .hint-text { font-size: 14px; color: #aaa; position: absolute; bottom: 8px; letter-spacing: 0; }
+
+        .btn-action {
+            width: 100%; padding: 18px; font-size: 22px; border-radius: 12px;
+            border: none; cursor: pointer; font-weight: bold; color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: transform 0.1s;
+        }
+        .btn-action:active { transform: scale(0.98); }
+
+        /* 右側 */
+        .keyboard-panel {
+            flex: 1.2; min-width: 380px;
+            background: var(--panel-bg); padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 2px solid #e1bee7;
+            display: flex; flex-direction: column; justify-content: space-between;
+            gap: 10px;
+        }
+
+        .zone-box { border-radius: 10px; padding: 10px; border: 1px solid transparent; }
+        
+        .zone-initial { background-color: #ffebee; border-color: #ffcdd2; }
+        .zone-initial .section-label { color: #c62828; }
+        .zone-initial .key-btn { color: #b71c1c; border-color: #ef9a9a; background: white; }
+
+        .zone-medial { background-color: #e3f2fd; border-color: #bbdefb; }
+        .zone-medial .section-label { color: #1565c0; text-align: center; }
+        .zone-medial .key-btn { color: #0d47a1; border-color: #90caf9; background: white; }
+
+        .zone-final { background-color: #e8f5e9; border-color: #c8e6c9; }
+        .zone-final .section-label { color: #2e7d32; }
+        .zone-final .key-btn { color: #1b5e20; border-color: #a5d6a7; background: white; }
+
+        .zone-tone { background-color: #fff3e0; border-color: #ffe0b2; }
+        .zone-tone .section-label { color: #e65100; text-align: center; }
+        .zone-tone .key-btn { color: #e65100; border-color: #ffcc80; background: white; }
+
+        .section-label { font-size: 14px; margin: 0 0 5px 0; font-weight: bold; }
+        
+        .grid-7 { display: grid; grid-template-columns: repeat(7, 1fr); gap: var(--gap-size); }
+        .flex-center { display: flex; justify-content: center; gap: var(--gap-size); }
+        .tone-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--gap-size); }
+
+        .key-btn {
+            border-radius: 6px; font-family: "BiauKai", serif; font-size: 24px; font-weight: bold;
+            cursor: pointer; display: flex; justify-content: center; align-items: center;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.05); transition: all 0.05s; padding: 0;
+            border-width: 1px; border-style: solid;
+        }
+        .key-btn:active { transform: translateY(2px); box-shadow: none; background: #fafafa; }
+
+        .square-btn { aspect-ratio: 1 / 1; width: 100%; }
+        .medial-btn { width: calc(100% / 7 - var(--gap-size)); aspect-ratio: 1 / 1; }
+        .rect-btn { height: 50px; width: 100%; }
+        .tone-1 { font-size: 16px; border-style: dashed !important; }
+
+    </style>
+</head>
+<body>
+
+    <h1>江江中文學校 v62.0</h1>
+
+    <div class="main-layout">
+        <div class="learning-panel">
+            <div class="top-section">
+                <div class="input-row">
+                    <input type="text" id="charInput" value="魚" maxlength="1">
+                    <button class="btn-main" onclick="loadQuestion()">出題</button>
+                    <button class="btn-main" style="background:#ad1457;" onclick="speakQuestion()">🔊 聽</button>
+                </div>
+                <div id="writer-container">
+                    <div id="writer-div">筆順載入中...<br>(若無網路仍可拼音)</div>
+                </div>
+                <div class="control-row">
+                    <button class="btn-ctrl" onclick="animateChar()">👀 看筆順</button>
+                    <button class="btn-ctrl" onclick="quizChar()">✍️ 寫寫看</button>
+                </div>
+            </div>
+            
+            <div class="divider-box">
+                <div id="zhuyin-result" class="zhuyin-board" onclick="clearBoard()">
+                    <div class="hint-text">點擊清除</div>
+                </div>
+            </div>
+
+            <button class="btn-action" style="background:#6a1b9a;" onclick="speakBoard()">
+                ▶️ 唸出拼音
+            </button>
+        </div>
+
+        <div class="keyboard-panel">
+            <div class="zone-box zone-initial">
+                <div class="section-label">1. 聲母 (Initials)</div>
+                <div class="grid-7" id="area-initials"></div>
+            </div>
+            <div class="zone-box zone-medial">
+                <div class="section-label">2. 介音 (Medials)</div>
+                <div class="flex-center" id="area-medials"></div>
+            </div>
+            <div class="zone-box zone-final">
+                <div class="section-label">3. 韻母 (Finals)</div>
+                <div class="grid-7" id="area-finals"></div>
+            </div>
+            <div class="zone-box zone-tone">
+                <div class="section-label">4. 聲調 (Tones)</div>
+                <div class="tone-row" id="area-tones"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const initials = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙ".split("");
+        const medials = "ㄧㄨㄩ".split("");
+        const finals = "ㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦ".split("");
+        const tones = [
+            {char: "1", label: "一聲", type: "tone-1"}, 
+            {char: "ˊ", label: "ˊ", type: "normal"}, 
+            {char: "ˇ", label: "ˇ", type: "normal"}, 
+            {char: "ˋ", label: "ˋ", type: "normal"},
+            {char: "˙", label: "˙", type: "normal"}
+        ];
+
+        // 單鍵發音 (維持正音)
+        const singleSoundMap = {
+            "ㄅ":"ㄅㄛ","ㄆ":"ㄆㄛ","ㄇ":"ㄇ","ㄈ":"ㄈㄛ",
+            "ㄉ":"ㄉㄜ","ㄊ":"ㄊㄜ","ㄋ":"ㄋㄜ","ㄌ":"ㄌㄜ",
+            "ㄍ":"ㄍㄜ","ㄎ":"ㄎㄜ","ㄏ":"ㄏㄜ",
+            "ㄐ":"基","ㄑ":"七","ㄒ":"西","ㄓ":"知","ㄔ":"吃","ㄕ":"詩","ㄖ":"日",
+            "ㄗ":"資","ㄘ":"疵","ㄙ":"思",
+            "ㄧ":"衣","ㄨ":"屋","ㄩ":"淤",
+            "ㄚ":"阿","ㄛ":"喔","ㄜ":"婀","ㄝ":"誒","ㄞ":"哀","ㄟ":"誒","ㄠ":"凹","ㄡ":"歐","ㄢ":"安","ㄣ":"恩","ㄤ":"骯","ㄥ":"ㄥ","ㄦ":"兒"
+        };
+
+        // === 📢 v62.0 大補帖：單音節全制霸 ===
+        const zhuyinToChar = {
+            // ㄩ 家族 (全補齊)
+            "ㄩ":"淤", "ㄩˊ":"魚", "ㄩˇ":"雨", "ㄩˋ":"玉",
+            
+            // ㄨ 家族 (全補齊)
+            "ㄨ":"屋", "ㄨˊ":"無", "ㄨˇ":"五", "ㄨˋ":"霧",
+            
+            // ㄧ 家族 (全補齊)
+            "ㄧ":"衣", "ㄧˊ":"姨", "ㄧˇ":"椅", "ㄧˋ":"意",
+
+            // 既有字典 (保留完整功能)
+            "ㄐㄩ":"居", "ㄐㄩˊ":"橘", "ㄐㄩˇ":"舉", "ㄐㄩˋ":"句",
+            "ㄑㄩ":"區", "ㄑㄩˊ":"渠", "ㄑㄩˇ":"取", "ㄑㄩˋ":"去",
+            "ㄒㄩ":"需", "ㄒㄩˊ":"徐", "ㄒㄩˇ":"許", "ㄒㄩˋ":"續",
+            "ㄐㄩㄝ":"撅", "ㄑㄩㄝ":"缺", "ㄒㄩㄝ":"靴", "ㄒㄩㄝˊ":"學",
+            "ㄧㄝ":"耶","ㄧㄝˊ":"爺","ㄧㄝˇ":"野","ㄧㄝˋ":"夜",
+            "ㄅㄚ":"八","ㄅㄚˊ":"拔","ㄅㄚˇ":"把","ㄅㄚˋ":"爸",
+            "ㄇㄚ":"媽","ㄇㄞˇ":"買","ㄇㄞˋ":"賣","ㄇㄟˇ":"美","ㄇㄟˊ":"沒","ㄇㄧㄝ":"咩","ㄇㄧㄠ":"喵",
+            "ㄉㄚˋ":"大","ㄉㄜ˙":"的","ㄉㄡ":"都","ㄉㄨㄛ":"多","ㄉㄨㄛˇ":"躲",
+            "ㄊㄚ":"他","ㄊㄧㄢ":"天","ㄊㄨㄛ":"拖",
+            "ㄋㄧˇ":"你","ㄋㄚˋ":"那","ㄋㄚˇ":"哪","ㄋㄜ˙":"呢",
+            "ㄌㄜ˙":"了","ㄌㄞˊ":"來","ㄌㄨㄥˊ":"龍",
+            "ㄍㄜ":"哥","ㄍㄨㄛˊ":"國","ㄍㄨㄟ":"龜","ㄍㄨㄥ":"公",
+            "ㄎㄜˋ":"客","ㄎㄨㄞˋ":"快",
+            "ㄏㄠˇ":"好","ㄏㄜ":"喝","ㄏㄨㄛˇ":"火",
+            "ㄐㄧ":"雞","ㄐㄧㄝˇ":"姐","ㄐㄧㄠˋ":"教",
+            "ㄑㄧㄢˊ":"錢","ㄑㄩㄢˊ":"權",
+            "ㄒㄧㄠˋ":"校","ㄒㄧㄝˇ":"寫",
+            "ㄓ":"之","ㄓㄜˋ":"這","ㄓㄨˇ":"主","ㄓㄨㄥ":"中",
+            "ㄔ":"吃",
+            "ㄕ":"師","ㄕㄨ":"書","ㄕㄨˊ":"叔","ㄕㄨˇ":"鼠","ㄕㄨˋ":"樹","ㄕㄜˊ":"什","ㄕㄟˊ":"誰",
+            "ㄖㄣˊ":"人",
+            "ㄗˇ":"子","ㄗㄣˇ":"怎","ㄗㄠˇ":"早",
+            "ㄙㄢ":"三",
+            "ㄧㄤˋ":"樣",
+            "ㄨㄤ":"汪",
+            "ㄩㄝˋ":"月",
+            "ㄈㄚˇ":"法","ㄆㄛˊ":"婆","ㄇㄛˊ":"魔"
+        };
+
+        let currentZhuyin = [];
+        let writer;
+
+        window.onload = function() {
+            const initialsContainer = document.getElementById('area-initials');
+            initials.forEach(char => createBtn(initialsContainer, char, 'key-btn square-btn'));
+            
+            const medialsContainer = document.getElementById('area-medials');
+            medials.forEach(char => createBtn(medialsContainer, char, 'key-btn square-btn medial-btn'));
+            
+            const finalsContainer = document.getElementById('area-finals');
+            finals.forEach(char => createBtn(finalsContainer, char, 'key-btn square-btn'));
+
+            const tonesContainer = document.getElementById('area-tones');
+            tones.forEach(t => {
+                const btn = document.createElement('button');
+                btn.className = `key-btn rect-btn ${t.type === 'tone-1' ? 'tone-1' : ''}`;
+                btn.innerText = t.label;
+                btn.onclick = () => {
+                    let sound = t.label;
+                    if(sound === '˙') sound = "輕聲"; else if(sound === 'ˊ') sound = "二聲";
+                    else if(sound === 'ˇ') sound = "三聲"; else if(sound === 'ˋ') sound = "四聲";
+                    
+                    if (t.type === 'tone-1') {
+                        speak("一聲");
+                        removeTone();
+                    } else {
+                        speak(sound);
+                        addTone(t.label);
+                    }
+                };
+                tonesContainer.appendChild(btn);
+            });
+
+            loadQuestion();
+        };
+
+        function createBtn(container, char, cssClasses) {
+            const btn = document.createElement('button');
+            btn.className = cssClasses;
+            btn.innerText = char;
+            btn.onclick = () => { 
+                let sound = singleSoundMap[char] || char;
+                speak(sound); 
+                addChar(char); 
+            };
+            container.appendChild(btn);
+        }
+
+        function addChar(char) {
+            if(currentZhuyin.length >= 4) return;
+            currentZhuyin.push(char);
+            updateBoard();
+        }
+        function addTone(toneSymbol) {
+            const last = currentZhuyin[currentZhuyin.length - 1];
+            if (['˙','ˊ','ˇ','ˋ'].includes(last)) currentZhuyin.pop();
+            currentZhuyin.push(toneSymbol);
+            updateBoard();
+        }
+        function removeTone() {
+             const last = currentZhuyin[currentZhuyin.length - 1];
+             if (['˙','ˊ','ˇ','ˋ'].includes(last)) currentZhuyin.pop();
+             updateBoard();
+        }
+        function clearBoard() {
+            currentZhuyin = [];
+            updateBoard();
+        }
+        function updateBoard() {
+            const str = currentZhuyin.join("");
+            document.getElementById('zhuyin-result').innerHTML = `<div class="hint-text">點擊清除</div>` + str;
+        }
+
+        function speak(text) {
+            window.speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'zh-TW';
+            window.speechSynthesis.speak(u);
+        }
+
+        function speakBoard() {
+            const str = currentZhuyin.join("");
+            if(!str) return;
+            
+            if(zhuyinToChar[str]) {
+                speak(zhuyinToChar[str]);
+            } else {
+                speak(str);
+            }
+        }
+
+        function loadQuestion() {
+            const char = document.getElementById('charInput').value;
+            if(!char) return;
+            const writerDiv = document.getElementById('writer-div');
+            writerDiv.innerHTML = '';
+            if (typeof HanziWriter !== 'undefined') {
+                try {
+                    writer = HanziWriter.create('writer-div', char, {
+                        width: 260, height: 260, padding: 10, showOutline: true, radicalColor: '#4a148c'
+                    });
+                    writer.animateCharacter();
+                } catch(e) {
+                    writerDiv.innerHTML = "<div style='color:#bbb;'>⚠️ 筆順無法載入<br>請檢查網路</div>";
+                }
+            } else {
+                writerDiv.innerHTML = "<div style='color:#bbb;'>⚠️ 無法載入筆順<br>(無網路)<br><br>但拼音練習仍可用</div>";
+            }
+            speak(char);
+        }
+        
+        function animateChar() { if(writer) writer.animateCharacter(); }
+        function quizChar() { if(writer) writer.quiz(); }
+        function speakQuestion() { speak(document.getElementById('charInput').value); }
+
+    </script>
+</body>
+</html>
